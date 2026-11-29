@@ -75,7 +75,7 @@ input[type="checkbox"] {
     margin-right: 10px;
 }
 
-#taskInput, #folderNameInput {
+#taskInput, #folderNameInput, .folderAddRow input {
     width: 83%;
     padding: 12px;
     margin-right: 16px;
@@ -92,7 +92,7 @@ input[type="checkbox"] {
     margin-left: 12px;
 }
 
-#addTask, #newFolder, #addFolder {
+#addTask, #newFolder, #addFolder, .folderAddRow button {
     padding: 10px;
     border: 1px solid #283593;
     border-radius: 10px;
@@ -103,7 +103,7 @@ input[type="checkbox"] {
 }
 
 #newFolder {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 }
 
 #addFolder {
@@ -197,3 +197,50 @@ button:hover {
   min-height: 100%;
   z-index: -2;
 }
+
+.folders {
+    background: white;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 12px;
+    border-left: 5px solid #F7B267;
+}
+
+.folderHeader {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.folderName {
+    font-weight: bold;
+    flex: 1;
+}
+
+.folderTrash {
+    font-size: 1.08em;
+    font-weight: bold;
+    margin: 0 10px;
+    cursor: pointer;
+}
+
+.folderList {
+    margin-left: 20px;
+    margin-top: 10px;
+}
+
+.folderAddRow {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    margin-left: 20px;
+}
+
+.folderAddRow input {
+    flex: 1;
+    padding: 6px;
+    margin-right: 0;
+}
+
+.folderAddRow button {padding: 6px 10px;}
