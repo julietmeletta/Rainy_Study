@@ -2,7 +2,7 @@ function createTask(list, content) {
     let item = document.createElement("li");
     item.classList.add("tasks");
     item.innerHTML =
-        '<input type="checkbox" onclick="updateProgress()"> ' + content +
+        '<input type="checkbox" onclick="toggleTask(this)"> ' + content +
         '<input class="dueDate" type="date">'+'<h3 onclick="deleteTask(this)">🗑</h3>';
     list.appendChild(item);
     updateProgress();
@@ -106,7 +106,7 @@ function addFolder() {
         if (event.key === "Enter") addTaskToFolder();
     });
 
-    header.addEventListener("click", function() {
+    arrow.addEventListener("click", function() {
         folder.classList.toggle("collapsed");
         if (folder.classList.contains("collapsed")) {
             icon.innerHTML = "&#128448;";
@@ -181,6 +181,73 @@ function updateProgress() {
 
 function deleteTask(element) {
     element.parentElement.remove();
+    updateProgress();
+}
+
+let completedHeader = document.getElementById("completedFolder").querySelector(".folderHeader");
+let completedArrow = document.getElementById("completedFolder").querySelector(".folderArrow");
+let completedIcon = document.getElementById("completedFolder").querySelector(".folderIcon");
+completedArrow.addEventListener("click", function() {
+    document.getElementById("completedFolder").classList.toggle("collapsed");
+        if (document.getElementById("completedFolder").classList.contains("collapsed")) {
+            completedIcon.innerHTML = "&#128448;";
+            completedArrow.innerHTML = "&#x23F5;";
+        } else {
+            completedIcon.innerHTML = "&#128449;";
+            completedArrow.innerHTML = "&#x23F7;";
+        }
+});
+
+completedFolder.querySelector(".folderTrash").addEventListener("click", function(event) {
+    event.stopPropagation();
+    let count = document.getElementById("completedList").children.length;
+    if (count > 0) {
+        if (!confirm("Delete folder and "+count+" task(s)? This is permanent!")) return;
+    }
+    completedFolder.remove();
+    updateProgress(); 
+});
+
+function slideIn(task, oldTop) {
+    let newTop = task.getBoundingClientRect().top;
+
+    if (task.offsetHeight === 0) return;
+
+    let distance = oldTop - newTop;
+
+    task.style.transition = "none";
+    task.style.transform = `translateY(${distance}px)`;
+
+    task.offsetHeight;
+
+    task.style.transition = "transform 0.5s ease";
+    task.style.transform = "";
+
+    task.addEventListener("transitionend", function() {
+        task.style.transition = "";
+    }, { once: true });
+}
+
+function toggleTask(checkbox) {
+    let task = checkbox.parentElement;
+    let list = document.getElementById("completedList");
+
+    if (checkbox.checked && list != null) {
+        let oldTop = task.getBoundingClientRect().top;
+        task.originalList = task.parentElement;
+        list.appendChild(task);
+        slideIn(task, oldTop);
+    } else if (list != null) {
+        if (list.contains(task)) {
+            let oldTop = task.getBoundingClientRect().top;
+            let destination = document.getElementById("taskList");
+            if (task.originalList && task.originalList.isConnected) {
+                destination = task.originalList;
+            }
+            destination.appendChild(task);
+            slideIn(task, oldTop);
+        }
+    }
     updateProgress();
 }
 
