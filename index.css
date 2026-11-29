@@ -96,7 +96,7 @@ input[type="checkbox"] {
     padding: 10px;
     border: 1px solid #283593;
     border-radius: 10px;
-    background: #A4C8E1;
+    background: #68999F;
     color: white;
     cursor: pointer;
     font-family: "Zen Old Mincho", serif;
@@ -131,7 +131,7 @@ input[type="checkbox"] {
     height: 40px;
     width: 40px;
     padding: 10px;
-    background: #A4C8E1;
+    background: #68999F;
     color: white;
     border: 1px solid #283593;
     border-radius: 10px;
@@ -184,7 +184,7 @@ button:hover {
 #progressFill {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, #F4D03F, #F7B267);
+    background: linear-gradient(90deg, #68999F, #283593, #981d74);
     border-radius: 20px;
     transition: width 0.4s ease;
 }
@@ -203,7 +203,7 @@ button:hover {
     padding: 15px;
     margin: 10px 0;
     border-radius: 12px;
-    border-left: 5px solid #F7B267;
+    border-left: 5px solid #981d74;
 }
 
 .folderHeader {

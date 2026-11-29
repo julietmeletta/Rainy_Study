@@ -41,7 +41,7 @@ function addFolder() {
 
     let icon = document.createElement("span");
     icon.classList.add("folderIcon");
-    icon.textContent = "📂";
+    icon.innerHTML = "&#128449;";
 
     let arrow = document.createElement("span");
     arrow.classList.add("folderArrow");
@@ -109,10 +109,10 @@ function addFolder() {
     header.addEventListener("click", function() {
         folder.classList.toggle("collapsed");
         if (folder.classList.contains("collapsed")) {
-            icon.textContent = "📁";
+            icon.innerHTML = "&#128448;";
             arrow.innerHTML = "&#x23F5;";
         } else {
-            icon.textContent = "📂";
+            icon.innerHTML = "&#128449;";
             arrow.innerHTML = "&#x23F7;";
         }
     })
