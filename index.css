@@ -103,7 +103,7 @@ input[type="checkbox"] {
 }
 
 #newFolder {
-    margin-bottom: 16px;
+    margin-bottom: 4px;
 }
 
 #addFolder {
@@ -244,3 +244,19 @@ button:hover {
 }
 
 .folderAddRow button {padding: 6px 10px;}
+
+.folders.collapsed .folderList, .folders.collapsed.folderAddRow {display: none;}
+
+.folderArrow {
+    color: #3D5A99;
+    width: 16px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.folderIcon {
+    font-size: 18px;
+    width: 24px;
+    text-align: center;
+    line-height: 1;
+}

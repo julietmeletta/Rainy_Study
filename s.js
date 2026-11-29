@@ -41,7 +41,11 @@ function addFolder() {
 
     let icon = document.createElement("span");
     icon.classList.add("folderIcon");
-    icon.textContent = "📁";
+    icon.textContent = "📂";
+
+    let arrow = document.createElement("span");
+    arrow.classList.add("folderArrow");
+    arrow.innerHTML = "&#x23F7;";
 
     let name = document.createElement("span");
     name.classList.add("folderName");
@@ -51,6 +55,7 @@ function addFolder() {
     trash.classList.add("folderTrash");
     trash.textContent = "🗑";
 
+    header.appendChild(arrow);
     header.appendChild(icon);
     header.appendChild(name);
     header.appendChild(trash);
@@ -87,9 +92,30 @@ function addFolder() {
 
     button.addEventListener("click", addTaskToFolder)
 
+    trash.addEventListener("click", function(event) {
+        event.stopPropagation();
+        let count = folderList.children.length;
+        if (count > 0) {
+            if (!confirm("Delete folder and "+count+" task(s)?")) return;
+        }
+        folder.remove();
+        updateProgress();
+    });
+
     rowInput.addEventListener("keydown", function(event) {
         if (event.key === "Enter") addTaskToFolder();
     });
+
+    header.addEventListener("click", function() {
+        folder.classList.toggle("collapsed");
+        if (folder.classList.contains("collapsed")) {
+            icon.textContent = "📁";
+            arrow.innerHTML = "&#x23F5;";
+        } else {
+            icon.textContent = "📂";
+            arrow.innerHTML = "&#x23F7;";
+        }
+    })
 }
 
 document.getElementById("taskInput")
