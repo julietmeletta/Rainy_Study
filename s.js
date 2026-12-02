@@ -2,8 +2,9 @@ function createTask(list, content) {
     let item = document.createElement("li");
     item.classList.add("tasks");
     item.innerHTML =
-        '<input type="checkbox" onclick="toggleTask(this)"> ' + content +
-        '<input class="dueDate" type="date">'+'<h3 onclick="deleteTask(this)">🗑</h3>';
+        '<input type="checkbox" onclick="toggleTask(this)"> ' + '<span class="taskText"></span>' + '<input class="dueDate" type="date">'+'<h3 onclick="deleteTask(this)">🗑</h3>';
+    item.querySelector(".taskText").textContent = content;
+    item.querySelector(".dueDate").addEventListener("change", saveData);
     list.appendChild(item);
     updateProgress();
 }
@@ -19,6 +20,8 @@ function addTask() {
     createTask(list, taskText);
 
     input.value = "";
+
+    saveData();
 }
 
 function newFolder() {
@@ -27,9 +30,13 @@ function newFolder() {
     document.getElementById("addFolder").style.display = "inline-block";
 }
 
-function addFolder() {
-    let input = document.getElementById("folderNameInput");
-    let folderName = input.value.trim();
+function addFolder(savedName) {
+    let folderName;
+    if (savedName != null) {
+        folderName = savedName;
+    } else {
+       folderName = document.getElementById("folderNameInput").value.trim();
+    }
 
     if (folderName === "") return;
 
@@ -76,6 +83,7 @@ function addFolder() {
         let taskText = rowInput.value.trim();
         if (taskText === "") return;
         createTask(folderList, taskText);
+        saveData();
         rowInput.value = "";
     }
 
@@ -88,7 +96,7 @@ function addFolder() {
     document.getElementById("folderNameInput").style.display = "none";
     document.getElementById("addFolder").style.display = "none";
     
-    input.value = "";
+    document.getElementById("folderNameInput").value = "";
 
     button.addEventListener("click", addTaskToFolder)
 
@@ -99,6 +107,7 @@ function addFolder() {
             if (!confirm("Delete folder and "+count+" task(s)?")) return;
         }
         folder.remove();
+        saveData();
         updateProgress();
     });
 
@@ -116,6 +125,9 @@ function addFolder() {
             arrow.innerHTML = "&#x23F7;";
         }
     })
+
+    if (savedName == null) saveData();
+    return folderList;
 }
 
 document.getElementById("taskInput")
@@ -182,6 +194,7 @@ function updateProgress() {
 function deleteTask(element) {
     element.parentElement.remove();
     updateProgress();
+    saveData();
 }
 
 let completedHeader = document.getElementById("completedFolder").querySelector(".folderHeader");
@@ -205,6 +218,7 @@ completedFolder.querySelector(".folderTrash").addEventListener("click", function
         if (!confirm("Delete folder and "+count+" task(s)? This is permanent!")) return;
     }
     completedFolder.remove();
+    saveData();
     updateProgress(); 
 });
 
@@ -235,6 +249,11 @@ function toggleTask(checkbox) {
     if (checkbox.checked && list != null) {
         let oldTop = task.getBoundingClientRect().top;
         task.originalList = task.parentElement;
+        if (task.originalList === document.getElementById("taskList")) {
+            task.dataset.origin = "";
+        } else {
+            task.dataset.origin = task.originalList.closest(".folders").querySelector(".folderName").textContent;
+        }
         list.appendChild(task);
         slideIn(task, oldTop);
     } else if (list != null) {
@@ -248,7 +267,84 @@ function toggleTask(checkbox) {
             slideIn(task, oldTop);
         }
     }
+
+    saveData();
     updateProgress();
 }
 
+
+function saveData() {
+    let tasks = [];
+    let folders = [];
+    document.querySelectorAll("#taskList > li.tasks").forEach(li => {
+        let text = li.querySelector(".taskText").textContent;
+        let checked = li.querySelector("input[type='checkbox']").checked;
+        let date = li.querySelector(".dueDate").value;
+        tasks.push({text: text, checked: checked, date: date});
+    });
+    document.querySelectorAll("#taskList > .folders").forEach(folder => {
+        let name = folder.querySelector(".folderName").textContent;
+        let collapsed = folder.classList.contains("collapsed");
+        let folderTasks = [];
+        folder.querySelectorAll(".folderList > li.tasks").forEach(li => {
+        let text = li.querySelector(".taskText").textContent;
+        let checked = li.querySelector("input[type='checkbox']").checked;
+        let date = li.querySelector(".dueDate").value;
+        folderTasks.push({text: text, checked: checked, date: date});
+        });
+        folders.push({name: name, collapsed: collapsed, tasks: folderTasks});
+
+    });
+    let completed = [];
+    document.querySelectorAll("#completedList > li.tasks").forEach(li => {
+        let text = li.querySelector(".taskText").textContent;
+        let checked = li.querySelector("input[type='checkbox']").checked;
+        let date = li.querySelector(".dueDate").value;
+        completed.push({text: text, checked: checked, date: date, origin: li.dataset.origin || ""})
+    })
+
+    console.log(JSON.stringify({tasks, folders, completed}));
+    localStorage.setItem("objects", JSON.stringify({tasks: tasks, folders: folders, completed: completed}));
+}
+
+function findListByName(name) {
+    if (name === "") return document.getElementById("taskList");
+    for (let folder of document.querySelectorAll("#taskList > .folders")) {
+        if (folder.querySelector(".folderName").textContent === name) {
+            return folder.querySelector(".folderList");
+        }
+    }
+    return document.getElementById("taskList");
+}
+
+function loadData() {
+    let data = localStorage.getItem("objects");
+    let list = document.getElementById("taskList");
+
+    if (data === null) return;
+
+    let saved = JSON.parse(data);
+
+    saved.tasks.forEach(task => {
+        createTask(list, task.text);
+        list.lastElementChild.querySelector(".dueDate").value = task.date;
+    });
+    saved.folders.forEach(f => {
+        let folderList = addFolder(f.name);
+        f.tasks.forEach(t => {
+            createTask(folderList, t.text);
+            folderList.lastElementChild.querySelector(".dueDate"). value = t.date;
+        });
+        });
+    (saved.completed || []).forEach(c => {
+        let completedList = document.getElementById("completedList");
+        createTask(completedList, c.text);
+        completedList.lastElementChild.querySelector(".dueDate").value = c.date;
+        completedList.lastElementChild.querySelector("input[type='checkbox']").checked = true;
+        completedList.lastElementChild.dataset.origin = c.origin;
+completedList.lastElementChild.originalList = findListByName(c.origin);
+    });
+}
+
+loadData();
 updateProgress();
